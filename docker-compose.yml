@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: payment_db
+    ports:
+      - '5433:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  pgadmin:
+    image: dpage/pgadmin4:9.8.0
+    depends_on:
+      - db
+    container_name: pgadmin4_container
+    restart: always
+    ports:
+      - '5050:80'
+    environment:
+      PGADMIN_DEFAULT_EMAIL: pgadmin@email.com
+      PGADMIN_DEFAULT_PASSWORD: root
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      PORT: '3000'
+      DB_HOST: db
+      DB_PORT: '5432'
+      DB_USERNAME: postgres
+      DB_PASSWORD: root
+      DB_NAME: payment_db
+      JWT_SECRET: my-super-secret-key-12345
+    ports:
+      - '3001:3000'
+    depends_on:
+      - db
+
+volumes:
+  pgdata:
+  pgadmin-data:
